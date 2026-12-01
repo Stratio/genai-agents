@@ -42,9 +42,22 @@ def test_draws(spec):
     (json.dumps({"type": "heatmap", "x": "h", "y": "d", "value": "v", "data": [{"h": 9, "d": "Mon", "v": "1"}]}), "number or null"),
     (json.dumps({"type": "scatter", "x": "a", "y": "b", "label": "n", "data": [{"a": 1, "b": 2}]}), "label must name"),
     (json.dumps({"type": "scatter", "x": "a", "y": "b", "label": None, "data": [{"a": 1, "b": 2}]}), "label must name"),
+    ('{"type": "bar", "x": "m", "y": ["v"], "data": [{"m": "a", "v": NaN}]}', "NaN is not JSON"),
+    ('{"type": "bar", "x": "m", "y": ["v"], "data": [{"m": "a", "v": Infinity}]}', "Infinity is not JSON"),
+    ('{"type": "bar", "x": "m", "y": ["v"], "data": [{"m": "a", "v": -Infinity}]}', "-Infinity is not JSON"),
 ])
 def test_shows_as_code(source, why):
     assert why in chart.problem(source)
+
+
+@pytest.mark.parametrize("spec", [
+    {"type": ["bar"]},
+    {"type": "bar", "data": 5},
+    {"type": "map", "region": ["x"], "x": "r", "y": ["v"], "data": [{"r": "ES", "v": 1}]},
+])
+def test_malformed_input_shows_as_code_without_a_traceback(spec, capsys):
+    assert chart.check(json.dumps(spec)) == 1
+    assert "chart 1: shows as code: " in capsys.readouterr().out
 
 
 def test_check_reads_every_block_of_a_reply(capsys):
@@ -67,6 +80,52 @@ def test_embed(tmp_path, monkeypatch, capsys):
     png.write_bytes(b"\x89PNG")
     assert chart.embed(str(png), "BAI") == 0
     assert capsys.readouterr().out == "![BAI](output/assets/monthly_bai.png)\n"
+
+
+def test_embed_a_file_of_a_volume(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("USER_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(chart, "VOLUMES", tmp_path / "mnt")
+    png = tmp_path / "mnt" / "vol" / "b.png"
+    png.parent.mkdir(parents=True)
+    png.write_bytes(b"\x89PNG")
+    assert chart.embed(str(png), "B") == 0
+    assert capsys.readouterr().out == f"![B]({png.as_posix()})\n"
+
+
+def test_embed_quotes_the_path_and_drops_brackets_from_the_title(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("USER_WORKSPACE", str(tmp_path))
+    png = tmp_path / "project" / "output" / "assets" / "my chart (v2).png"
+    png.parent.mkdir(parents=True)
+    png.write_bytes(b"\x89PNG")
+    assert chart.embed(str(png), "BAI [2023] trend") == 0
+    assert capsys.readouterr().out == "![BAI 2023 trend](<output/assets/my chart (v2).png>)\n"
+
+
+def test_embed_refuses_a_file_genai_ui_cannot_show(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("USER_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(chart, "VOLUMES", tmp_path / "mnt")
+    png = tmp_path / "tmp" / "a.png"
+    png.parent.mkdir(parents=True)
+    png.write_bytes(b"\x89PNG")
+    assert chart.embed(str(png), "A") == 1
+    assert "only shows a file of the project or a volume" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("answer, why", [
+    (chart.subprocess.TimeoutExpired("node", 120), "timed out"),
+    ("not json", "did not answer in JSON"),
+])
+def test_mermaid_not_checked_when_the_validator_misbehaves(answer, why, monkeypatch, capsys):
+    monkeypatch.setattr(chart.shutil, "which", lambda _: "/usr/bin/node")
+
+    def run(*_, **__):
+        if isinstance(answer, Exception):
+            raise answer
+        return chart.subprocess.CompletedProcess([], 0, stdout=answer, stderr="")
+
+    monkeypatch.setattr(chart.subprocess, "run", run)
+    assert chart.check("```mermaid\nflowchart LR\n  A --> B\n```\n") == 0
+    assert f"not checked ({'the validator ' + why})" in capsys.readouterr().out
 
 
 def test_mermaid_not_checked_without_node(monkeypatch, capsys):

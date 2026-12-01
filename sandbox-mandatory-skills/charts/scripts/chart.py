@@ -24,6 +24,7 @@ AXIS = {"bar", "line", "area", "pie", "waterfall", "scatter", "bubble", "radar",
 TYPES = AXIS | {"progress", "gauge", "pinmap", "histogram", "heatmap", "table"}
 REGIONS = {"world_countries", "Spain-communities", "Spain-provinces", "United States"}
 BLOCK = re.compile(r"^```(chart|mermaid)[ \t]*\n([\s\S]*?)\n```[ \t]*$", re.M)
+VOLUMES = Path("/mnt")
 
 
 def _num(v):
@@ -34,16 +35,20 @@ def _cell(v):
     return v is None or isinstance(v, str) or _num(v)
 
 
+def _reject(constant):
+    raise ValueError(f"{constant} is not JSON, write null")
+
+
 def problem(source: str) -> str | None:
     """Why GenAI UI would show this ```chart block as code, or None if it draws it."""
     try:
-        raw = json.loads(source)
-    except json.JSONDecodeError as e:
+        raw = json.loads(source, parse_constant=_reject)
+    except ValueError as e:
         return f"not valid JSON: {e}"
     if not isinstance(raw, dict):
         return "not a JSON object"
     kind = raw.get("type")
-    if kind not in TYPES:
+    if not (isinstance(kind, str) and kind in TYPES):
         return f"type {kind!r} is not one of {', '.join(sorted(TYPES))}"
 
     if kind == "histogram":
@@ -116,7 +121,8 @@ def problem(source: str) -> str | None:
         size = raw.get("size")
         if not (isinstance(size, str) and all(_num(r.get(size)) for r in rows)):
             return "bubble: size must name a column with a number in every row"
-    if kind == "map" and raw.get("region") not in REGIONS:
+    region = raw.get("region")
+    if kind == "map" and not (isinstance(region, str) and region in REGIONS):
         return f"map: region must be one of {', '.join(sorted(REGIONS))}"
     return None
 
@@ -127,10 +133,19 @@ def mermaid_problems(sources: list[str]) -> list[str | None] | str:
     if not node:
         return "node is not installed"
     script = Path(__file__).with_name("mermaid_check.mjs")
-    run = subprocess.run([node, str(script)], input=json.dumps(sources), capture_output=True, text=True, timeout=120)
+    try:
+        run = subprocess.run([node, str(script)], input=json.dumps(sources), capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return "the validator timed out"
     if run.returncode:
         return run.stderr.strip() or f"exit {run.returncode}"
-    return json.loads(run.stdout)
+    try:
+        found = json.loads(run.stdout)
+    except ValueError:
+        return "the validator did not answer in JSON"
+    if not (isinstance(found, list) and len(found) == len(sources)):
+        return "the validator did not answer one result per diagram"
+    return found
 
 
 SNAKE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)+$")
@@ -139,8 +154,10 @@ SNAKE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)+$")
 def raw_names(source: str) -> list[str]:
     """The block's column names that read as a database's (`duracion_media`): the chart shows them as they are."""
     try:
-        rows = json.loads(source).get("data") or []
-    except (json.JSONDecodeError, AttributeError):
+        rows = json.loads(source, parse_constant=_reject).get("data") or []
+    except (ValueError, AttributeError):
+        return []
+    if not isinstance(rows, list):
         return []
     names = {k for r in rows if isinstance(r, dict) for k in r}
     return sorted(n for n in names if SNAKE.match(n))
@@ -180,12 +197,20 @@ def embed(png: str, title: str) -> int:
     if not path.is_file() or path.stat().st_size == 0:
         print(f"{png}: missing or empty, run the script that draws it", file=sys.stderr)
         return 1
-    root = Path(os.environ.get("USER_WORKSPACE", "/root")) / "project"
-    try:
-        shown = path.relative_to(root.resolve())
-    except ValueError:
-        shown = Path(os.path.relpath(path))
-    print(f"![{title}]({shown.as_posix()})")
+    root = (Path(os.environ.get("USER_WORKSPACE", "/root")) / "project").resolve()
+    volumes = VOLUMES.resolve()
+    if path.is_relative_to(root):
+        shown = path.relative_to(root).as_posix()
+    elif path.is_relative_to(volumes) and len(path.relative_to(volumes).parts) > 1:
+        shown = path.as_posix()  # /mnt/<volume>/…, shown as it is
+    else:
+        print(f"{png}: GenAI UI only shows a file of the project or a volume: save it under output/assets/",
+              file=sys.stderr)
+        return 1
+    if re.search(r"[\s()<>]", shown):
+        shown = f"<{shown}>"
+    alt = re.sub(r"[\[\]]", "", title).strip()
+    print(f"![{alt}]({shown})")
     return 0
 
 

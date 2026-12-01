@@ -18,7 +18,7 @@ A chart shown in the conversation is never text. GenAI UI draws three things in 
 
 **Never draw a chart with characters** (`█`, `▇`, `#`, ASCII or Unicode bars, text sparklines in a code block): nobody can read values off them and GenAI UI cannot show them as a chart. Exact values go in a markdown table.
 
-`scripts/chart.py`, beside this file, checks what you write (§4); run it from this skill's directory or give its full path.
+`scripts/chart.py`, beside this file, checks what you write (§4). Run it from the project's directory and call it by its full path (`python3 <this skill's directory>/scripts/chart.py …`): `embed` reads the PNG's path from where you run it.
 
 ## 1. Simple chart → `chart` block
 
@@ -48,7 +48,7 @@ One of the types below, with up to ~50 rows (a `heatmap`, `pinmap` or `map` up t
 
 - `title`: the insight the chart shows ("BAI holds around 80K a month", not "BAI by month"), optional
 - **Column names are what the chart shows**: the axis titles, the legend, the tooltip and the table of its data. Name them as they should read, in the person's language and with their unit (`"Duración media (min)"`, `"Ventas (k€)"`), not as the database names them (`duracion_media`)
-- `data`: the rows, every value a number, a string or `null`; the `y` columns numbers (or `null`). Take the values from the data as they are, never rounded or invented, and order the periods
+- `data`: the rows, every value a number, a string or `null`; the `y` columns numbers (or `null`). A missing value is `null`, never `NaN` or `Infinity` (`json.dumps` of a DataFrame writes `NaN`: replace it first, e.g. `df.astype(object).where(df.notna(), None)`). Take the values from the data as they are, never rounded or invented, and order the periods
 - Valid JSON only (double quotes, no comments, no trailing commas). A block GenAI UI cannot draw shows as code: check it before you send it (§4)
 
 ## 2. Diagram → `mermaid` block
@@ -59,13 +59,13 @@ A process, a flow, a sequence, a hierarchy, a timeline or an architecture (flowc
 
 Mermaid's grammar is strict and each diagram type has its own: one stray character and the whole block shows as code. Write it so it reads:
 
-- **Quote every text** that has spaces, accents, `ñ`, `¿`, parentheses, colons, hyphens or other punctuation: titles, axes, labels, node text, point names and every argument of a C4 element (`A["Pago (tarjeta)"]`, `x-axis "Menor duración" --> "Mayor duración"`, `Rel(c, a, "Elige película")`, `"Acción" : 10`)
+- **Quote every text** that has spaces, accents, `ñ`, `¿`, parentheses, colons, hyphens or other punctuation: titles, axes, labels, node text, point names and every argument of a C4 element (`A["Pago (tarjeta)"]`, `x-axis "Menor duración" --> "Mayor duración"`, `Rel(c, a, "Elige película")`)
 - **Keywords stay in English**, whatever the language of the text: `satisfies`, `contains`, `traces`, `derives`, `refines`, `verifies`, `copies` in a requirement diagram; `risk: low|medium|high`; `verifymethod: analysis|inspection|test|demonstration`
 - **Ids are plain**: letters, digits and `_` (`req_1`, `api_server`); a value like `id: REQ-1` is quoted
 - **No empty blocks**: a `Deployment_Node`, `Boundary` or `subgraph` holds at least one element
 - **Only the documented statements** of each type: no `AddElementTag` or `$tags` in C4
 - **Relations of a `C4Dynamic` are numbered by Mermaid** in the order they are written: their labels carry no numbers (`Rel(c, a, "Elige película")`, not `"1. Elige película"`)
-- `quadrantChart` points are numbers from `0` to `1` written `0.xx` or `1`, never `1.0` or `1.00`
+- In a `quadrantChart` (qualitative positions only, never data), points are numbers from `0` to `1` written `0.xx` or `1`, never `1.0` or `1.00`
 
 **Check any diagram but a plain flowchart or sequence** (C4, requirement, Gantt, state, ER, class, quadrant…) before you send it (§4): those are the types whose grammar breaks.
 
@@ -76,10 +76,10 @@ Box plots, subplots, annotations, a flow of quantities (Sankey), more rows than 
 1. **Draw it with a script** that saves a PNG in the `assets/` folder of the output you are working in, or `output/assets/` if there is none, with a descriptive name. With matplotlib or seaborn, start with `plt.style.use("<this skill's directory>/genai.mplstyle")` (after `sns.set_theme()` if you call it): the colors, axes and resolution of GenAI UI's charts, so the PNG reads like the rest. Name the axes and the legend as in §1.
    - **Never draw a chart by hand** out of shapes (patches, paths, rectangles) when a library draws it: the layout comes out wrong. A Sankey is plotly's `go.Sankey`, saved with `fig.write_image(path, scale=2)` (kaleido is installed), its nodes in the palette of `genai.mplstyle` (`#128bd3`, `#ec7e13`, `#2ca02c`…) and each link in its source's color at 35% opacity.
 2. **Run the script** in the same turn. A script that draws a chart is not the chart: never hand over the script alone. If it fails, fix it and run it again. Then open the PNG (read it) and look at it: labels on top of each other, shapes off the canvas or values that do not add up are fixed before it is sent.
-3. **Get the line that embeds it**, which also checks the PNG exists and is not empty:
+3. **Get the line that embeds it**, which also checks the PNG exists, is not empty and is a file GenAI UI can show: one of the project (printed relative to it) or of a volume (`/mnt/<volume>/…`):
 
    ```bash
-   python3 scripts/chart.py embed <png> "BAI holds around 80K a month"
+   python3 <this skill's directory>/scripts/chart.py embed <png> "BAI holds around 80K a month"
    # ![BAI holds around 80K a month](output/assets/monthly_bai.png)
    ```
 
@@ -88,8 +88,8 @@ Box plots, subplots, annotations, a flow of quantities (Sankey), more rows than 
 ## 4. Check before you send
 
 ````bash
-python3 scripts/chart.py check reply.md      # the reply with its blocks, or a chart's JSON; '-' reads stdin
-python3 scripts/chart.py check - <<'EOF'      # or the blocks themselves, before writing the reply
+python3 <this skill's directory>/scripts/chart.py check reply.md   # the reply with its blocks, or a chart's JSON; '-' reads stdin
+python3 <this skill's directory>/scripts/chart.py check - <<'EOF'   # or the blocks themselves, before writing the reply
 ```mermaid
 C4Dynamic
   …
