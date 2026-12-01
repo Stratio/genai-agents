@@ -4,78 +4,16 @@ Monorepo with generative AI agents for business data analysis.
 
 ## Structure
 
-```
-genai-agents/
-  skills/           # Shared skills across agents (self-contained or nearly so)
-    propose-knowledge/
-    explore-data/
-    stratio-data/
-    stratio-semantic-layer/
-    create-technical-terms/
-    create-ontology/
-    create-business-views/
-    create-sql-mappings/
-    create-semantic-terms/
-    manage-business-terms/
-    create-data-collection/
-    build-semantic-layer/
-    assess-quality/
-    create-quality-rules/
-    create-quality-schedule/
-    quality-report/
-    pdf-reader/
-    pdf-writer/
-    docx-reader/
-    docx-writer/
-    pptx-reader/
-    pptx-writer/
-    xlsx-reader/
-    xlsx-writer/
-    web-craft/
-    canvas-craft/
-    brand-kit/
-    skill-creator/
-  guides/     # Shared guides (not skills; copied to guides/ in the output)
-    stratio-data-tools.md
-    visual-craftsmanship.md
-    stratio-semantic-layer-tools.md
-    quality-exploration.md
-  es/                      # Spanish translations (overlay directory, mirrors main tree)
-    skills/
-    guides/
-    agents/
-      data-analytics-officer/
-      semantic-layer/
-      data-quality/
-      data-governance-officer/
-      skill-creator/
-      agent-creator/
-  agents/                  # All agents live under agents/<name>/
-    data-analytics-officer/        # Full agent (analysis + multi-format reports)
-      imported-skills      # List of skills imported from monorepo skills/
-      guides               # List of root-level guides this agent uses directly
-    semantic-layer/        # Semantic layer construction agent
-      imported-skills
-      guides
-    data-quality/          # Data quality agent (assessment, rules, reports)
-      imported-skills
-      guides
-    data-governance-officer/    # Governance officer: semantic layer + data quality combined
-      imported-skills
-      guides
-    skill-creator/         # Skill creation agent
-      imported-skills
-    agent-creator/         # Agent creation agent
-      imported-skills
-  plugins/                 # Functional plugins (verticals): see "Plugins funcionales"
-    stratio-governance/    # plugin.yaml + README.md
-    stratio-data/
-    stratio-cowork-development/
-    stratio-productivity/
-    stratio-data-toolkit/
-  sandbox-mandatory-skills/  # Skills baked into every Stratio sandbox: see "Sandbox mandatory skills"
-    artifacts/
-```
+| Folder | Holds |
+|---|---|
+| `skills/` | Skills shared across agents, one folder each (self-contained or nearly so) |
+| `guides/` | Shared guides: not skills, copied to `guides/` in the output |
+| `agents/<name>/` | One agent each. Its `imported-skills` file lists the shared skills it takes from `skills/`, and its `guides` file the root guides it uses |
+| `es/` | Spanish translations: an overlay that mirrors the main tree (`skills/`, `guides/`, `agents/`) |
+| `plugins/` | Functional plugins (verticals), each with `plugin.yaml` and `README.md`: see "Plugins funcionales" |
+| `sandbox-mandatory-skills/` | Skills baked into every Stratio sandbox: see "Sandbox mandatory skills" |
+
+List a folder to see what it has today; this table does not enumerate skills or agents.
 
 ## Development instructions
 
