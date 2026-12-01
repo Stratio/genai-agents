@@ -1,0 +1,28 @@
+{
+  "extraKnownMarketplaces": {
+    "rocketai-genai": {
+      "source": {
+        "source": "github",
+        "repo": "Stratio/genai-core",
+        "sparsePaths": [
+          ".claude-plugin",
+          "plugins"
+        ]
+      }
+    },
+    "genai-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "Stratio/genai-tools",
+        "sparsePaths": [
+          ".claude-plugin",
+          "plugins"
+        ]
+      }
+    }
+  },
+  "enabledPlugins": {
+    "genai-core@rocketai-genai": true,
+    "rocketai-core@genai-plugins": true
+  }
+}
