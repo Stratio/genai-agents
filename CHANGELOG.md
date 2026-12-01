@@ -3,7 +3,7 @@
 ## 0.5.0 (upcoming)
 
 * [ROCK-15948] OpenSearch search tools: when `search_domains`, `search_ontologies` or `search_data_dictionary` are not in the tool list (Stratio/genai-chains#1028 hides them when Governance OpenSearch is not enabled), the agents, their guides and `propose-knowledge` go straight to the deterministic fallback (`list_domains`, `list_ontologies`, or `list_domain_tables` + `get_tables_details`) without calling them. `create-data-collection` stops unless the user gives the `metadata_path` of each table or path, since no other tool returns it. The skill and the semantic layer guide also move `search_data_dictionary` from `sql` to `gov`, the server it lives on. EN + ES.
-* Artifacts, `web-craft` pages and analytical dashboards are light by default, whatever the theme or the browser's dark preference: dark only when the person asks for it. `artifact.py tokens <theme>` prints the light values (`--dark` the dark ones) and `check` flags a page that turns dark with the browser
+* [ROCK-NNNNN] Artifacts, `web-craft` pages and analytical dashboards are light by default, whatever the theme or the browser's dark preference: dark only when the person asks for it. `artifact.py tokens <theme>` prints the light values (`--dark` the dark ones) and `check` flags a page that turns dark with the browser, which includes the `@media (prefers-color-scheme: dark)` block of every artifact written before: it is reported the next time such an artifact is edited
 
 ## Previous development
 

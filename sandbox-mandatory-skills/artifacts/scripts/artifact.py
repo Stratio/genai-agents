@@ -1013,7 +1013,6 @@ def _tokens_text(theme: dict, dark: bool = False) -> str:
         ":root {",
         block({**theme[mode], **shared}, mode, 2),
         "}",
-
         "body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); }",
         "h1, h2, h3 { font-family: var(--font-display); }",
         "code, pre, .num { font-family: var(--font-mono); }",
