@@ -64,12 +64,12 @@ All pack scripts accept `--lang <code>` to generate output in a specific languag
 
 ## OpenCode test skill
 
-The `test-agent-in-opencode` skill of the `genai-core` plugin (marketplace `rocketai-genai`, in
+The `test-agent-in-opencode` skill of the `genai-core-beta` plugin (marketplace `rocketai-genai`, in
 [Stratio/genai-core](https://github.com/Stratio/genai-core/tree/main/plugins/genai-core)) deploys an agent for
 testing into the team's shared OpenCode test directory `~/genai-agents-tests/opencode/<agent>/`:
 
 ```
-/genai-core:test-agent-in-opencode data-quality
+/genai-core-beta:test-agent-in-opencode data-quality
 ```
 
 It works for any agent under `agents/`: it runs `pack_opencode.sh --agent <agent> --lang es` and `rsync -a` (no
