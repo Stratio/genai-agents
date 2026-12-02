@@ -1161,6 +1161,14 @@ class TestCheck:
         page = _GOOD_PAGE.replace("body {", _DARK_BLOCK + "body {")
         assert _rules(cli._page_findings(page, title="Ventas Q3")) == ["dark-mode"]
 
+    def test_the_dark_mode_finding_keeps_an_old_artifacts_block_in_a_small_edit(self, cli):
+        """Every artifact written before light-by-default has the block: a small edit is not a rewrite."""
+        page = _GOOD_PAGE.replace("body {", _DARK_BLOCK + "body {")
+        (finding,) = cli._page_findings(page, title="Ventas Q3")
+        assert finding["level"] == "advice"
+        assert "create or rewrite, drop" in finding["message"]
+        assert "small edit of an existing artifact, leave the block" in finding["message"]
+
     def test_responsive_slips(self, cli):
         on_table = _GOOD_PAGE.replace('<div class="scroll-x"><table>', '<table class="scroll-x">')
         assert _rules(cli._page_findings(on_table, title="Ventas Q3")) == ["responsive"]
