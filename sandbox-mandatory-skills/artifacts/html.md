@@ -174,6 +174,8 @@ a page that uses only these tokens passes the color and contrast checks.
 - **Light by default.** Every artifact is light, whatever its theme (`stratio`, another
   catalog theme or a design system of the workspace), and whatever the browser or GenAI
   UI is set to: no `@media (prefers-color-scheme: dark)` block, and `check` flags one.
+  An artifact written before this rule has one: drop it when you rewrite the page, and
+  leave it in a small edit, whose change is not the theme.
   Dark only when the person asks for it: then `tokens <theme> --dark` prints the
   theme's dark values as the `:root` block, and the page is dark for everyone. A design
   system without dark values, asked for dark: swap `bg` and
