@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.4.0 (2026-11-10)
+## 0.4.1 (upcoming)
+
+* [ROCK-15948] OpenSearch search tools: when `search_domains`, `search_ontologies` or `search_data_dictionary` are not in the tool list (Stratio/genai-chains#1028 hides them when Governance OpenSearch is not enabled), the agents, their guides and `propose-knowledge` go straight to the deterministic fallback (`list_domains`, `list_ontologies`, or `list_domain_tables` + `get_tables_details`) without calling them. `create-data-collection` stops unless the user gives the `metadata_path` of each table or path, since no other tool returns it. The skill and the semantic layer guide also move `search_data_dictionary` from `sql` to `gov`, the server it lives on. EN + ES.
+
+## Previous development
+
+### 0.4.0 (2026-11-10)
 
 * [ROCK-15363] Sandbox mandatory skills: `sandbox-mandatory-skills/` holds the skills genai-agents-sandbox bakes into every sandbox, packed into `sandbox-mandatory-skills-{v}.zip` by `make package`
 * [ROCK-15363] `artifacts` sandbox mandatory skill: create, find, edit and share Stratio artifacts from the chat, as HTML pages on brand-kit's themes. `artifact.py check` flags what the viewer would break before a page is stored. Requests for Excel, Word, PowerPoint or PDF files still go to `project/output/`
@@ -11,8 +17,6 @@
 * [ROCK-15363] Deliverables: data-analytics-officer (`/analyze`), data-quality, data-governance-officer and `quality-report` offer Chat and then an artifact, the recommended format, ahead of the file formats. The artifact replaces the web dashboard and web article `.html` files, which `web-craft` now makes only when an `.html` file is asked for
 * [ROCK-14822] Virtualizer client: when an analysis needs row-level detail that SQL cannot aggregate, agents that query data write the result of the MCP-generated SQL straight to a CSV on disk with the Virtualizer client (`virtualizer-sql` CLI or `VirtualizerHttpClient` in Python), and validate it on its profile instead of loading the rows into the chat. Where the client is not installed they keep using `query_data`
 * [ROCK-15743] CI/CD: bump the Jenkins builder image to `python-builder-3.14:1.4.0` (Debian 13, Poetry 2.5.1)
-
-## Previous development
 
 ### 0.3.1 (2026-10-15)
 
