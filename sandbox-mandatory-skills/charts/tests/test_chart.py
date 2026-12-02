@@ -45,6 +45,13 @@ def test_draws(spec):
     ('{"type": "bar", "x": "m", "y": ["v"], "data": [{"m": "a", "v": NaN}]}', "NaN is not JSON"),
     ('{"type": "bar", "x": "m", "y": ["v"], "data": [{"m": "a", "v": Infinity}]}', "Infinity is not JSON"),
     ('{"type": "bar", "x": "m", "y": ["v"], "data": [{"m": "a", "v": -Infinity}]}', "-Infinity is not JSON"),
+    (json.dumps([BAR]), "not a JSON object"),
+    (json.dumps({"type": "pinmap", "lat": "la", "lon": "lo", "data": [{"la": "40.4", "lo": -3.7}]}), "pinmap: every row needs numbers"),
+    (json.dumps({"type": "heatmap", "x": "h", "y": "d", "value": "v", "data": [{"h": 9, "d": "Mon"}]}), "number or null"),
+    (json.dumps({**BAR, "y": []}), "y must name a column"),
+    (json.dumps({"type": "gauge", "y": "k", "segments": [{"min": 0, "max": 50}], "data": [{"k": 20}]}), "gauge: segments"),
+    (json.dumps({**BAR, "data": [{"m": None, "v": 1}]}), "must be a string or a number"),
+    (json.dumps({"type": "bubble", "x": "a", "y": ["b"], "size": "c", "data": [{"a": 1, "b": 2, "c": "3"}]}), "bubble: size"),
 ])
 def test_shows_as_code(source, why):
     assert why in chart.problem(source)
@@ -99,6 +106,11 @@ def test_embed_quotes_the_path_and_drops_brackets_from_the_title(tmp_path, monke
     png.write_bytes(b"\x89PNG")
     assert chart.embed(str(png), "BAI [2023] trend") == 0
     assert capsys.readouterr().out == "![BAI 2023 trend](<output/assets/my chart (v2).png>)\n"
+    # A parenthesis alone would close the link too.
+    tight = png.with_name("v(2).png")
+    tight.write_bytes(b"\x89PNG")
+    assert chart.embed(str(tight), "BAI") == 0
+    assert capsys.readouterr().out == "![BAI](<output/assets/v(2).png>)\n"
 
 
 def test_embed_refuses_a_file_genai_ui_cannot_show(tmp_path, monkeypatch, capsys):
@@ -109,6 +121,11 @@ def test_embed_refuses_a_file_genai_ui_cannot_show(tmp_path, monkeypatch, capsys
     png.write_bytes(b"\x89PNG")
     assert chart.embed(str(png), "A") == 1
     assert "only shows a file of the project or a volume" in capsys.readouterr().err
+    # /mnt itself is no volume.
+    loose = tmp_path / "mnt" / "a.png"
+    loose.parent.mkdir()
+    loose.write_bytes(b"\x89PNG")
+    assert chart.embed(str(loose), "A") == 1
 
 
 @pytest.mark.parametrize("answer, why", [
