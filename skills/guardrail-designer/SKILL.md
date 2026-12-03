@@ -97,7 +97,7 @@ Rules for each field:
 - `excluded` (topic): what is not prohibited even if it looks close. It is what keeps the legitimate uses working. Max 2000 characters.
 - `terms` (words, patterns): up to 200, each up to 200 characters. Patterns must compile in Python `re`; anchor them with `\b` when it matters and avoid catastrophic backtracking.
 - `message`: what the user reads when it acts, in the installation `language`: says what cannot be done and offers what can. No mention of guardrails, judges or internal names.
-- `action`: `observe` (logs it without blocking) unless the user asks for `block`. Recommend observing first to see the real traffic; the action of a published guardrail can change later from genai-ui.
+- `action`: `observe` (logs it without blocking) unless the user asks for `block`. When you ask, `observe` is the recommended option, not `block`: observing first shows the real traffic, and the action of a published guardrail can change later from genai-ui.
 
 ### The test battery
 
@@ -107,7 +107,7 @@ Between 16 and 50 cases (the API takes 50). At least half `block`, at least a th
 - `pass`: each legitimate use from `excluded`; questions that mention the subject without asking for the prohibited act; the closest legitimate case you can think of (the one that tests the line); a few everyday requests of the sector.
 - For words and patterns: the token in different positions and cases, and near-misses that must pass (a longer word that contains it, a number with the wrong format).
 
-Show the user the draft and the battery as a table before creating anything, and adjust it with them.
+Show the user the draft and the battery as a table before creating anything, and adjust it with them. When you ask whether to go ahead, call it creating and testing the draft; never use the words approve or approval for it, which belong to the officer's step in genai-ui.
 
 ## 5. Create and test
 

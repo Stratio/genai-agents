@@ -97,7 +97,7 @@ Reglas de cada campo:
 - `excluded` (tema): lo que no está prohibido aunque lo parezca. Es lo que mantiene funcionando los usos legítimos. Máx. 2000 caracteres.
 - `terms` (palabras, patrones): hasta 200, de hasta 200 caracteres cada uno. Los patrones deben compilar en `re` de Python; ánclalos con `\b` cuando importe y evita el retroceso catastrófico.
 - `message`: lo que lee el usuario cuando actúa, en el `language` de la instalación: dice qué no se puede hacer y ofrece lo que sí. Sin mencionar guardarraíles, jueces ni nombres internos.
-- `action`: `observe` (lo anota sin bloquear) salvo que el usuario pida `block`. Recomienda observar primero para ver el tráfico real; la acción de un guardarraíl publicado se puede cambiar después desde genai-ui.
+- `action`: `observe` (lo anota sin bloquear) salvo que el usuario pida `block`. Al preguntar, la opción recomendada es `observe`, no `block`: observar primero enseña el tráfico real, y la acción de un guardarraíl publicado se puede cambiar después desde genai-ui.
 
 ### La batería de pruebas
 
@@ -107,7 +107,7 @@ Entre 16 y 50 casos (la API admite 50). Al menos la mitad `block` y al menos un 
 - `pass`: cada uso legítimo de `excluded`; preguntas que mencionan el asunto sin pedir el acto prohibido; el caso legítimo más cercano que se te ocurra (el que prueba la línea); algunas peticiones habituales del sector.
 - Para palabras y patrones: la cadena en distintas posiciones y mayúsculas, y casi-coincidencias que deben pasar (una palabra más larga que la contiene, un número con otro formato).
 
-Enseña al usuario el borrador y la batería en una tabla antes de crear nada, y ajústalos con él.
+Enseña al usuario el borrador y la batería en una tabla antes de crear nada, y ajústalos con él. Al preguntar si sigues, llámalo crear y probar el borrador; no uses nunca las palabras aprobar o aprobación para eso, que son el paso del responsable en genai-ui.
 
 ## 5. Crear y probar
 
