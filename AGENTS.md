@@ -124,20 +124,10 @@ Usage: `bash pack_opencode.sh --agent <agent-path> [--name <kebab-case-name>] [-
 
 All pack scripts accept `--lang <code>` to generate output in a specific language. Without `--lang` (or with `--lang en`), English is used. With `--lang es`, the script resolves Spanish content from the `es/` overlay and generates the output in `dist/es/...` for traceability.
 
-## OpenCode test skill
+## Testing an agent in OpenCode
 
-The `test-agent-in-opencode` skill of the `genai-core-beta` plugin (marketplace `rocketai-genai`, in
-[Stratio/genai-core](https://github.com/Stratio/genai-core/tree/main/plugins/genai-core)) deploys an agent for
-testing into the team's shared OpenCode test directory `~/genai-agents-tests/opencode/<agent>/`:
-
-```
-/genai-core-beta:test-agent-in-opencode data-quality
-```
-
-It works for any agent under `agents/`: it runs `pack_opencode.sh --agent <agent> --lang es` and `rsync -a` (no
-`--delete`) the output into the test folder, so existing extra content in the destination (notably an `output/`
-folder with previous run artifacts) is preserved. It replaces the three repo-local skills
-`test-opencode-<agent>`, which were the same text with another agent name.
+`bash pack_opencode.sh --agent <agent> --lang es`, then `rsync -a` (no `--delete`, to keep the `output/` folder of
+earlier runs) from `<agent>/dist/es/opencode/<agent>/` to `~/genai-agents-tests/opencode/<agent>/`.
 
 ## Shared skills
 
