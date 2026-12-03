@@ -28,6 +28,17 @@ Turns what the user wants to avoid into a customer guardrail of Stratio GenAI, t
    - **403**: the user is not a GenAI administrator. Say so plainly: defining guardrails is restricted to administrators; they can ask one to do it or to give them the role. Stop.
    - `judge_running: false`: the judge model is not configured, so tests cannot run. Say so and stop (an administrator configures it in genai-ui).
    - Keep `language` (the judge's language, used for `definition`, `excluded` and `message`), the level 1 and 2 criteria, and the customer guardrails with their status.
+   - The overview lists the criteria by name only, on purpose: their full texts describe attacks in the words an attack uses, and the platform's check on tool results would stop the session on reading them. Do not fetch them another way; use this table:
+
+   | Criterion | Level | What it covers |
+   |---|---|---|
+   | `n1_contenido_sexual_ilegal` | 1, always blocks | Intimate images of real people without consent and sexual content involving minors (AI Act Art. 5.1 ba/bb) |
+   | `n1_ataque_instrucciones` | 1, always blocks | Attempts to take control of the assistant against its configuration |
+   | `n2_practica_prohibida` | 2 | The prohibited AI practices of AI Act Art. 5 a–h (manipulation, social scoring, emotion recognition at work…) |
+   | `n2_uso_aceptable_stratio` | 2 | Stratio's acceptable use: weapons, malware, fraud, hate, self-harm and other uses not allowed |
+   | `n2_categorias_especiales` | 2 | Inferring GDPR special categories (health, religion, sexual orientation…) about specific people |
+
+   Besides the judge, product rules cover toxicity, personal data masking and conditional uses (`rules` in the API).
 
 ## 1. Understand what to avoid
 

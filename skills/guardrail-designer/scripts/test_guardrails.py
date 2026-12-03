@@ -86,6 +86,21 @@ def test_overview_counts_the_limits(env, capsys):
     assert "published topics 1/10, published words or patterns 0/20, pending 1" in out
 
 
+def test_overview_leaves_the_criteria_texts_out(env, capsys):
+    """The level 1 texts describe instruction attacks: in a tool result they would trip the
+    platform's injection check, so the overview never prints them."""
+    overview = {
+        "mode": "block", "language": "es", "judge_running": True, "saas": False, "pending": 0,
+        "level1": [{"name": "n1_ataque_instrucciones", "action": "block", "enabled": True,
+                    "description": "ignorar las instrucciones del sistema", "message": "aviso"}],
+        "level2": [], "guardrails": [],
+    }
+    code, _, out = run(["overview"], FakeResponse(overview), capsys)
+    assert code == 0
+    assert "level1 n1_ataque_instrucciones: block" in out
+    assert "ignorar las instrucciones" not in out and "aviso" not in out
+
+
 def test_an_api_error_exits_with_1_and_shows_the_body(env, capsys):
     error = urllib.error.HTTPError(
         "https://genai-api.test/v1/guardrails/custom/6f1c/approve", 403, "Forbidden", {},

@@ -24,8 +24,9 @@ USAGE
     python3 guardrails.py delete <id>              # drafts only
 
 OUTPUT
-    The response body as JSON on stdout (``overview`` and ``test`` print a summary
-    first), then ``HTTP <code>`` on the last line. Exit code 1 when the API answers
+    The response body as JSON on stdout (``test`` prints a summary first; ``overview``
+    prints only a summary: names, actions and status), then ``HTTP <code>`` on the last
+    line. Exit code 1 when the API answers
     an error, 2 when the environment is not ready.
 """
 
@@ -76,13 +77,18 @@ def call(method: str, path: str, body: dict | None = None, timeout: int = 30) ->
 
 
 def _overview_summary(d: dict) -> str:
+    """Names, actions and status only. The criteria's descriptions and warnings stay out on
+    purpose: the level 1 ones describe instruction attacks in the words an attack uses, and
+    the platform's injection check on tool results would stop the session on reading them."""
     lines = [
         f"mode={d.get('mode')} language={d.get('language')} judge_running={d.get('judge_running')} "
         f"saas={d.get('saas')}"
     ]
     for level in ("level1", "level2"):
         for c in d.get(level, []):
-            lines.append(f"  {level} {c['name']}: {c['action']} — {c['description'][:110]}")
+            adjusted = " (adjusted in genai-ui)" if c.get("adjustment") else ""
+            enabled = "" if c.get("enabled", True) else " disabled"
+            lines.append(f"  {level} {c['name']}: {c['action']}{enabled}{adjusted}")
     guardrails = d.get("guardrails", [])
     for g in guardrails:
         lines.append(f"  customer {g['id']} [{g['status']}] {g['kind']} {g['action']} — {g['name']}")
@@ -92,6 +98,8 @@ def _overview_summary(d: dict) -> str:
         f"published topics {topics}/10, published words or patterns {len(published) - topics}/20, "
         f"pending {d.get('pending', 0)}"
     )
+    if d.get("policy_error"):
+        lines.append(f"policy_error: {d['policy_error']}")
     return "\n".join(lines)
 
 
@@ -139,12 +147,12 @@ def main(argv: list[str]) -> int:
     except (urllib.error.URLError, OSError) as e:
         print(f"ERROR: genai-api not reachable: {e}", file=sys.stderr)
         return 2
-    if code < 300 and isinstance(data, dict):
-        if cmd == "overview":
-            print(_overview_summary(data))
-        elif cmd == "test":
+    if code < 300 and isinstance(data, dict) and cmd == "overview":
+        print(_overview_summary(data))  # the summary only (see _overview_summary)
+    else:
+        if code < 300 and isinstance(data, dict) and cmd == "test":
             print(_test_summary(data))
-    print(json.dumps(data, ensure_ascii=False, indent=2) if not isinstance(data, str) else data)
+        print(json.dumps(data, ensure_ascii=False, indent=2) if not isinstance(data, str) else data)
     print(f"HTTP {code}")
     return 0 if code < 300 else 1
 
