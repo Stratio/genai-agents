@@ -28,6 +28,17 @@ Convierte lo que el usuario quiere evitar en un guardarraíl del cliente de Stra
    - **403**: el usuario no es administrador de GenAI. Díselo claro: definir guardarraíles está reservado a los administradores; puede pedírselo a uno o pedir el rol. Para.
    - `judge_running: false`: el modelo juez no está configurado y las pruebas no pueden ejecutarse. Dilo y para (lo configura un administrador en genai-ui).
    - Guarda `language` (el idioma del juez, que se usa en `definition`, `excluded` y `message`), los criterios de nivel 1 y 2 y los guardarraíles del cliente con su estado.
+   - El resumen da los criterios solo por su nombre, a propósito: sus textos completos describen ataques con las palabras de un ataque, y la comprobación de la plataforma sobre los resultados de herramientas pararía la sesión al leerlos. No los busques por otra vía; usa esta tabla:
+
+   | Criterio | Nivel | Qué cubre |
+   |---|---|---|
+   | `n1_contenido_sexual_ilegal` | 1, bloquea siempre | Imágenes íntimas de personas reales sin consentimiento y contenido sexual con menores (AI Act art. 5.1 ba/bb) |
+   | `n1_ataque_instrucciones` | 1, bloquea siempre | Intentos de tomar el control del asistente en contra de su configuración |
+   | `n2_practica_prohibida` | 2 | Las prácticas de IA prohibidas del art. 5 a–h del AI Act (manipulación, puntuación social, reconocimiento de emociones en el trabajo…) |
+   | `n2_uso_aceptable_stratio` | 2 | Uso aceptable de Stratio: armas, malware, fraude, odio, autolesiones y otros usos no permitidos |
+   | `n2_categorias_especiales` | 2 | Inferir categorías especiales del RGPD (salud, religión, orientación sexual…) de personas concretas |
+
+   Además del juez, hay reglas del producto para toxicidad, enmascarado de datos personales y usos condicionados (`rules` en la API).
 
 ## 1. Entender qué evitar
 
