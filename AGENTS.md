@@ -4,78 +4,16 @@ Monorepo with generative AI agents for business data analysis.
 
 ## Structure
 
-```
-genai-agents/
-  skills/           # Shared skills across agents (self-contained or nearly so)
-    propose-knowledge/
-    explore-data/
-    stratio-data/
-    stratio-semantic-layer/
-    create-technical-terms/
-    create-ontology/
-    create-business-views/
-    create-sql-mappings/
-    create-semantic-terms/
-    manage-business-terms/
-    create-data-collection/
-    build-semantic-layer/
-    assess-quality/
-    create-quality-rules/
-    create-quality-schedule/
-    quality-report/
-    pdf-reader/
-    pdf-writer/
-    docx-reader/
-    docx-writer/
-    pptx-reader/
-    pptx-writer/
-    xlsx-reader/
-    xlsx-writer/
-    web-craft/
-    canvas-craft/
-    brand-kit/
-    skill-creator/
-  guides/     # Shared guides (not skills; copied to guides/ in the output)
-    stratio-data-tools.md
-    visual-craftsmanship.md
-    stratio-semantic-layer-tools.md
-    quality-exploration.md
-  es/                      # Spanish translations (overlay directory, mirrors main tree)
-    skills/
-    guides/
-    agents/
-      data-analytics-officer/
-      semantic-layer/
-      data-quality/
-      data-governance-officer/
-      skill-creator/
-      agent-creator/
-  agents/                  # All agents live under agents/<name>/
-    data-analytics-officer/        # Full agent (analysis + multi-format reports)
-      imported-skills      # List of skills imported from monorepo skills/
-      guides               # List of root-level guides this agent uses directly
-    semantic-layer/        # Semantic layer construction agent
-      imported-skills
-      guides
-    data-quality/          # Data quality agent (assessment, rules, reports)
-      imported-skills
-      guides
-    data-governance-officer/    # Governance officer: semantic layer + data quality combined
-      imported-skills
-      guides
-    skill-creator/         # Skill creation agent
-      imported-skills
-    agent-creator/         # Agent creation agent
-      imported-skills
-  plugins/                 # Functional plugins (verticals): see "Plugins funcionales"
-    stratio-governance/    # plugin.yaml + README.md
-    stratio-data/
-    stratio-cowork-development/
-    stratio-productivity/
-    stratio-data-toolkit/
-  sandbox-mandatory-skills/  # Skills baked into every Stratio sandbox: see "Sandbox mandatory skills"
-    artifacts/
-```
+| Folder | Holds |
+|---|---|
+| `skills/` | Skills shared across agents, one folder each (self-contained or nearly so) |
+| `guides/` | Shared guides: not skills, copied to `guides/` in the output |
+| `agents/<name>/` | One agent each. Its `imported-skills` file lists the shared skills it takes from `skills/`, and its `guides` file the root guides it uses |
+| `es/` | Spanish translations: an overlay that mirrors the main tree (`skills/`, `guides/`, `agents/`) |
+| `plugins/` | Functional plugins (verticals), each with `plugin.yaml` and `README.md`: see "Plugins funcionales" |
+| `sandbox-mandatory-skills/` | Skills baked into every Stratio sandbox: see "Sandbox mandatory skills" |
+
+List a folder to see what it has today; this table does not enumerate skills or agents.
 
 ## Development instructions
 
@@ -124,19 +62,10 @@ Usage: `bash pack_opencode.sh --agent <agent-path> [--name <kebab-case-name>] [-
 
 All pack scripts accept `--lang <code>` to generate output in a specific language. Without `--lang` (or with `--lang en`), English is used. With `--lang es`, the script resolves Spanish content from the `es/` overlay and generates the output in `dist/es/...` for traceability.
 
-## OpenCode test skills
+## Testing an agent in OpenCode
 
-Repo-local Claude Code skills under `.claude/skills/` automate the test deployment of an agent into the team's shared OpenCode test directory `~/genai-agents-tests/opencode/<agent>/`. The naming convention `test-opencode-<agent>` makes the target platform explicit. They are committed to the repo so any teammate gets them on clone.
-
-| Skill | Slash form | Packs |
-|-------|-----------|-------|
-| `test-opencode-data-analytics-officer` | `/test-opencode-data-analytics-officer` | data-analytics-officer opencode-es |
-| `test-opencode-data-quality` | `/test-opencode-data-quality` | data-quality opencode-es |
-| `test-opencode-data-governance-officer` | `/test-opencode-data-governance-officer` | data-governance-officer opencode-es |
-
-Each skill runs `pack_opencode.sh --agent <agent> --lang es` and `rsync -a` (no `--delete`) the output into the test folder, so existing extra content in the destination (notably an `output/` folder with previous run artifacts) is preserved. Paths use `git rev-parse --show-toplevel` for the source and `~/genai-agents-tests/opencode/...` for the destination so the skills work regardless of where the repo is cloned.
-
-To add a new test skill for another agent, copy one of the existing folders under `.claude/skills/test-opencode-*/` and adjust the agent name in three places (frontmatter `name`/`description`, `pack_opencode.sh --agent <name>`, and the rsync source/destination paths).
+`bash pack_opencode.sh --agent <agent> --lang es`, then `rsync -a` (no `--delete`, to keep the `output/` folder of
+earlier runs) from `<agent>/dist/es/opencode/<agent>/` to `~/genai-agents-tests/opencode/<agent>/`.
 
 ## Shared skills
 
