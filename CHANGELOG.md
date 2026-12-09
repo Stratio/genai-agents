@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.1 (upcoming)
+## 0.4.1 (2026-12-09)
 
 * [ROCK-15948] OpenSearch search tools: when `search_domains`, `search_ontologies` or `search_data_dictionary` are not in the tool list (Stratio/genai-chains#1028 hides them when Governance OpenSearch is not enabled), the agents, their guides and `propose-knowledge` go straight to the deterministic fallback (`list_domains`, `list_ontologies`, or `list_domain_tables` + `get_tables_details`) without calling them. `create-data-collection` stops unless the user gives the `metadata_path` of each table or path, since no other tool returns it. The skill and the semantic layer guide also move `search_data_dictionary` from `sql` to `gov`, the server it lives on. EN + ES.
 * [ROCK-16041] Sandbox mandatory skills: new `charts` skill, available to every agent in a sandbox (agentless projects included), to show a chart in the chat as a `chart` block GenAI UI draws, a diagram as a `mermaid` block, or any other chart as an embedded PNG, never with text characters; `scripts/chart.py` checks the blocks before they are sent (a diagram with genai-agents-sandbox's Mermaid parser) and gives the line that embeds a PNG. Requires GenAI UI 0.10.1; in a Markdown artifact, Stratio/genai-ui#1224
