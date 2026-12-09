@@ -3,6 +3,7 @@
 ## 0.5.0 (upcoming)
 
 * [ROCK-NNNNN] Sandbox mandatory skills: the `artifacts` skill keeps HTML pages under the viewer's default size limit (5 MB with the files the page carries, not 16 MB) and no longer describes the viewer's isolation wrongly
+* [ROCK-16073] OpenCode 2: the agents keep their OpenCode 1.x `opencode.json`, which the OpenCode 2 sandbox reads as is. `bin/compile.sh` now fails on shell rules outside the root `permission`, on OpenCode plugins and on keys OpenCode 2 drops, and agent-creator writes agents that follow the same rules. The agents and guides name the subagent tool of either version (`subagent`, `task`) instead of "Task tool". EN + ES
 
 ## Previous development
 
