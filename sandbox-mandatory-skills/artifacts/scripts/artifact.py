@@ -735,8 +735,9 @@ def _page_findings(text, base_dir=".", title=None) -> list:
 
     if re.search(r"prefers-color-scheme\s*:\s*dark", css):
         add("dark-mode", "The page turns dark with the browser: an artifact is light, whatever its theme. "
-            "Drop the @media (prefers-color-scheme: dark) block; only when the person asks for dark, "
-            "put the dark values in :root (`tokens <theme> --dark`).")
+            "In a page you create or rewrite, drop the @media (prefers-color-scheme: dark) block; only when "
+            "the person asks for dark, put the dark values in :root (`tokens <theme> --dark`). In a small "
+            "edit of an existing artifact, leave the block as it is: its theme is not part of the change.")
     # Only the declarations: a selector such as #feed or #cafe is an id, not a color.
     outside = " ".join(body for _, body in _css_rules(_VAR_FALLBACK.sub(r"var(\1)", _ROOT_BLOCK.sub("", _without_print(css)))))
     styles = _VAR_FALLBACK.sub(r"var(\1)", " ".join(re.findall(r'(?i)\sstyle=["\']([^"\']*)', markup)))
