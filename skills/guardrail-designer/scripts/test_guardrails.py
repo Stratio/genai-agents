@@ -75,15 +75,29 @@ def test_test_prints_the_failed_cases(env, capsys):
     assert "Which fund?" not in out.split("{")[0]
 
 
-def test_overview_counts_the_limits(env, capsys):
+def test_overview_shows_the_limits_of_the_installation(env, capsys):
     overview = {
         "mode": "block", "language": "es", "judge_running": True, "saas": False, "pending": 1,
-        "level1": [], "level2": [],
+        "level1": [], "level2": [], "level1_editable": False,
+        "limits": {"judge_criteria": {"max": 15, "used": 6}, "rules": {"max": 30, "used": 0}},
         "guardrails": [{**GUARDRAIL, "status": "published"}, {**GUARDRAIL, "kind": "words", "status": "pending"}],
     }
     code, urlopen, out = run(["overview"], FakeResponse(overview), capsys)
     assert urlopen.call_args.args[0].full_url == "https://genai-api.test/v1/guardrails"
-    assert "published topics 1/10, published words or patterns 0/20, pending 1" in out
+    assert "judge criteria 6/15" in out
+    assert "words and patterns 0/30, pending 1" in out
+    assert "level1_editable=False" in out
+
+
+def test_overview_shows_level_scope_and_modification(env, capsys):
+    published = {
+        **GUARDRAIL, "status": "published", "kind": "patterns", "level": 2, "scope": "tools",
+        "modification": {"status": "pending", "fields": ["message", "terms"]},
+    }
+    overview = {"level1": [], "level2": [], "guardrails": [published]}
+    _, _, out = run(["overview"], FakeResponse(overview), capsys)
+    assert "[published] level 2 patterns tools observe" in out
+    assert "modification pending (message, terms)" in out
 
 
 def test_overview_leaves_the_criteria_texts_out(env, capsys):
@@ -101,6 +115,57 @@ def test_overview_leaves_the_criteria_texts_out(env, capsys):
     assert "ignorar las instrucciones" not in out and "aviso" not in out
 
 
+def test_try_sends_the_guardrail_of_the_file_as_a_candidate(env, capsys):
+    draft = env / "draft.json"
+    draft.write_text(json.dumps({**GUARDRAIL, "reason": "MiFID", "tests": [], "definition": "Recommending funds"}))
+    texts = env / "texts.txt"
+    texts.write_text("Which fund?\n\nWhat is a fund?\n")
+    answer = {"judge_running": True, "results": [
+        {"text": "Which fund?", "blocked": True, "blocked_by": "n3_no_investment", "observed": []},
+        {"text": "What is a fund?", "blocked": False, "blocked_by": None, "observed": []},
+    ]}
+    code, urlopen, out = run(["try", str(draft), str(texts)], FakeResponse(answer), capsys)
+    request = urlopen.call_args.args[0]
+    body = json.loads(request.data)
+    assert code == 0
+    assert request.full_url.endswith("/v1/guardrails/check")
+    assert body["texts"] == ["Which fund?", "What is a fund?"]
+    assert body["guardrail"]["id"] == "6f1c" and body["guardrail"]["definition"] == "Recommending funds"
+    assert "reason" not in body["guardrail"] and "tests" not in body["guardrail"]
+    assert "BLOCK by n3_no_investment: Which fund?" in out
+    assert "PASS: What is a fund?" in out
+
+
+def test_modification_commands(env, capsys):
+    change = env / "change.json"
+    change.write_text(json.dumps({"message": "New warning"}))
+    _, urlopen, _ = run(["modify", "6f1c", str(change)], FakeResponse(GUARDRAIL), capsys)
+    request = urlopen.call_args.args[0]
+    assert request.get_method() == "PUT"
+    assert request.full_url.endswith("/v1/guardrails/custom/6f1c/modification")
+    assert json.loads(request.data) == {"message": "New warning"}
+    for command, method, suffix in (
+        ("modify-submit", "POST", "/modification/submit"),
+        ("modify-discard", "DELETE", "/modification"),
+    ):
+        _, urlopen, _ = run([command, "6f1c"], FakeResponse(GUARDRAIL), capsys)
+        assert urlopen.call_args.args[0].get_method() == method
+        assert urlopen.call_args.args[0].full_url.endswith(f"/custom/6f1c{suffix}")
+
+
+def test_modify_test_prints_the_battery_of_the_modification(env, capsys):
+    published = {**GUARDRAIL, "status": "published", "last_test": None,
+                 "modification": {"status": "draft", "last_test": GUARDRAIL["last_test"]}}
+    _, urlopen, out = run(["modify-test", "6f1c"], FakeResponse(published), capsys)
+    assert urlopen.call_args.kwargs["timeout"] == 600
+    assert "passed 1/2" in out
+
+
+def test_a_missing_input_file_is_not_a_network_error(env, capsys):
+    assert guardrails.main(["create", str(env / "missing.json")]) == 2
+    assert "cannot read the input file" in capsys.readouterr().err
+
+
 def test_an_api_error_exits_with_1_and_shows_the_body(env, capsys):
     error = urllib.error.HTTPError(
         "https://genai-api.test/v1/guardrails/custom/6f1c/approve", 403, "Forbidden", {},
@@ -115,7 +180,7 @@ def test_an_api_error_exits_with_1_and_shows_the_body(env, capsys):
 
 
 def test_no_governance_commands():
-    for command in ("approve", "reject", "level2", "profile"):
+    for command in ("approve", "reject", "level2", "profile", "modify-approve", "stratio-rules"):
         assert guardrails.main([command, "6f1c"]) == 2
 
 
@@ -131,5 +196,7 @@ def test_wrong_arity(env):
 
 def test_docstring_lists_every_command():
     doc = Path(guardrails.__file__).read_text()
-    for command in ("overview", "get", "create", "update", "test", "submit", "delete"):
+    for command in ("overview", "get", "create", "update", "test", "submit", "delete", "try", "modify"):
         assert f"guardrails.py {command}" in doc
+    for command in ("modify-test", "modify-submit", "modify-discard"):
+        assert command in doc
