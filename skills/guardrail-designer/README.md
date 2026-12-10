@@ -9,7 +9,7 @@ Shared skill that designs a customer guardrail of Stratio GenAI from a conversat
 3. Checks the concern is not already covered by level 1, level 2 or another customer guardrail, and that the installation's limits (judge criteria, words and patterns guardrails) allow one more.
 4. Proposes the type (`topic`, `words`, `patterns`), the level (3 by default; 2, or 1 when the installation allows it) and, for words and patterns, whether it checks the request or the tool results; writes the fields and a battery of 16–50 cases (block and legitimate uses), and shows them to the user.
 5. Can try the guardrail on a few sentences without saving anything (`/check`). Creates the draft, runs the battery against the real judge (3 runs per case), fixes the guardrail until every case passes, and submits it.
-6. To change a published guardrail (its action included), prepares a modification in progress (only the fields that change), runs its battery and submits it; the published one keeps applying until it is approved.
+6. To change a published guardrail (its action included), prepares a modification in progress (only the fields that change), runs its battery (a change of the action alone keeps the published one) and submits it; the published one keeps applying until it is approved.
 7. Ends with the link to genai-ui (Settings › Guardrails › Approvals) where a guardrail officer approves it.
 
 It never approves, rejects, adjusts level 2 or Stratio's rules, changes the profile, or deletes a published guardrail: genai-api only accepts those from a person's session in genai-ui, so they fail with 403 from the sandbox even with an administrator's certificate. Everything the skill does appears in genai-ui's Activity tab with origin `api`.
