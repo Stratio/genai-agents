@@ -7,7 +7,7 @@ description: "Design, test and submit a customer guardrail for Stratio GenAI fro
 
 Turns what the user wants to avoid into a customer guardrail of Stratio GenAI, tested and sent to approval, or prepares a change to one that is already published. Nothing acts until a guardrail officer approves it in genai-ui: this skill creates, edits, tests and submits drafts and modifications, and nothing else.
 
-**Who can use it.** genai-api checks the role of the user's certificate: only a GenAI administrator creates, tests and submits guardrails and modifications. Approving, rejecting, the level 2 adjustments, changes to Stratio's rules, lists of terms and criteria, the domain profile, and changing the action of or deleting a published guardrail need a person's session in genai-ui, so they fail with 403 from here even with an administrator's certificate. Do not try them and do not look for workarounds.
+**Who can use it.** genai-api checks the role of the user's certificate: only a GenAI administrator creates, tests and submits guardrails and modifications. Approving, rejecting, the level 2 adjustments, changes to Stratio's rules, lists of terms and criteria, the domain profile, and deleting a published guardrail need a person's session in genai-ui, so they fail with 403 from here even with an administrator's certificate. Do not try them and do not look for workarounds.
 
 ## 0. Prerequisites
 
@@ -119,7 +119,7 @@ Rules for each field:
 - `terms` (words, patterns): up to 200, each up to 200 characters. Patterns must compile in Python `re`; anchor them with `\b` when it matters and avoid catastrophic backtracking.
 - `scope` (words, patterns): `user` or `tools` (step 3). Leave it out for `user`.
 - `message`: what the user reads when it acts, in the installation `language`: says what cannot be done and offers what can. No mention of guardrails, judges or internal names.
-- `action`: `observe` (logs it without blocking) unless the user asks for `block`. When you ask, `observe` is the recommended option, not `block`: observing first shows the real traffic, and the action of a published guardrail can change later from genai-ui. Level 1 always blocks.
+- `action`: `observe` (logs it without blocking) unless the user asks for `block`. When you ask, `observe` is the recommended option, not `block`: observing first shows the real traffic, and the action of a published guardrail can change later with a modification (step 8). Level 1 always blocks.
 
 ### The test battery
 
@@ -194,7 +194,7 @@ Surface the HTTP code and the body verbatim (`guides/external-api-calls.md` §5)
 
 | Code | Meaning here |
 |---|---|
-| 403 "Only a person can do this, from genai-ui…" | Governance action, a change to Stratio's rules, or the action or deletion of a published guardrail: only from genai-ui |
+| 403 "Only a person can do this, from genai-ui…" | Governance action, a change to Stratio's rules, or deleting a published guardrail: only from genai-ui |
 | 403 (other) | The certificate's user is not a GenAI administrator |
 | 404 | The guardrail does not exist (deleted, or wrong id), or it has no modification |
 | 409 | Name taken, status does not allow it (drafts and rejected guardrails change with `update`, published ones with a modification, a pending one waits for the officer), battery not green, or limit reached |

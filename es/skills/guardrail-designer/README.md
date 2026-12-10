@@ -9,10 +9,10 @@ Skill compartida que diseña un guardarraíl del cliente de Stratio GenAI desde 
 3. Comprueba que la preocupación no está ya cubierta por el nivel 1, el nivel 2 u otro guardarraíl del cliente, y que los límites de la instalación (criterios del juez, guardarraíles de palabras y patrones) admiten uno más.
 4. Propone el tipo (`topic`, `words`, `patterns`), el nivel (3 por defecto; 2, o 1 si la instalación lo permite) y, para palabras y patrones, si revisa la petición o los resultados de herramientas; escribe los campos y una batería de 16–50 casos (bloqueos y usos legítimos) y se los enseña al usuario.
 5. Puede probar el guardarraíl con unas frases sin guardar nada (`/check`). Crea el borrador, ejecuta la batería contra el juez real (3 pasadas por caso), corrige el guardarraíl hasta que pasen todos los casos y lo envía.
-6. Para cambiar un guardarraíl publicado, prepara una modificación en curso (solo los campos que cambian), pasa su batería y la envía; el publicado sigue aplicando hasta que se aprueba.
+6. Para cambiar un guardarraíl publicado (también su acción), prepara una modificación en curso (solo los campos que cambian), pasa su batería y la envía; el publicado sigue aplicando hasta que se aprueba.
 7. Termina con el enlace a genai-ui (Configuración › Guardarraíles › Aprobaciones), donde lo aprueba un responsable de guardarraíles.
 
-Nunca aprueba, rechaza, ajusta el nivel 2 ni las reglas de Stratio, cambia el perfil, ni cambia la acción o borra un guardarraíl publicado: genai-api solo los acepta desde la sesión de una persona en genai-ui, así que desde el sandbox fallan con 403 aunque el certificado sea de un administrador. Todo lo que hace la skill aparece en la pestaña Actividad de genai-ui con origen `api`.
+Nunca aprueba, rechaza, ajusta el nivel 2 ni las reglas de Stratio, cambia el perfil, ni borra un guardarraíl publicado: genai-api solo los acepta desde la sesión de una persona en genai-ui, así que desde el sandbox fallan con 403 aunque el certificado sea de un administrador. Todo lo que hace la skill aparece en la pestaña Actividad de genai-ui con origen `api`.
 
 ## Cuándo usarla
 

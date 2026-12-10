@@ -7,7 +7,7 @@ description: "Diseña, prueba y envía a aprobación un guardarraíl del cliente
 
 Convierte lo que el usuario quiere evitar en un guardarraíl del cliente de Stratio GenAI, probado y enviado a aprobación, o prepara un cambio en uno ya publicado. Nada actúa hasta que un responsable de guardarraíles lo aprueba en genai-ui: esta skill crea, edita, prueba y envía borradores y modificaciones, y nada más.
 
-**Quién puede usarla.** genai-api comprueba el rol del certificado del usuario: solo un administrador de GenAI crea, prueba y envía guardarraíles y modificaciones. Aprobar, rechazar, los ajustes del nivel 2, los cambios en las reglas, listas de términos y criterios de Stratio, el perfil del dominio y cambiar la acción o borrar un guardarraíl publicado necesitan la sesión de una persona en genai-ui, así que desde aquí fallan con 403 aunque el certificado sea de un administrador. No los intentes ni busques alternativas.
+**Quién puede usarla.** genai-api comprueba el rol del certificado del usuario: solo un administrador de GenAI crea, prueba y envía guardarraíles y modificaciones. Aprobar, rechazar, los ajustes del nivel 2, los cambios en las reglas, listas de términos y criterios de Stratio, el perfil del dominio y borrar un guardarraíl publicado necesitan la sesión de una persona en genai-ui, así que desde aquí fallan con 403 aunque el certificado sea de un administrador. No los intentes ni busques alternativas.
 
 ## 0. Requisitos previos
 
@@ -119,7 +119,7 @@ Reglas de cada campo:
 - `terms` (palabras, patrones): hasta 200, de hasta 200 caracteres cada uno. Los patrones deben compilar en `re` de Python; ánclalos con `\b` cuando importe y evita el retroceso catastrófico.
 - `scope` (palabras, patrones): `user` o `tools` (paso 3). Omítelo para `user`.
 - `message`: lo que lee el usuario cuando actúa, en el `language` de la instalación: dice qué no se puede hacer y ofrece lo que sí. Sin mencionar guardarraíles, jueces ni nombres internos.
-- `action`: `observe` (lo anota sin bloquear) salvo que el usuario pida `block`. Si preguntas, la opción recomendada es `observe`, no `block`: observar primero enseña el tráfico real, y la acción de un guardarraíl publicado se puede cambiar después desde genai-ui. El nivel 1 siempre bloquea.
+- `action`: `observe` (lo anota sin bloquear) salvo que el usuario pida `block`. Si preguntas, la opción recomendada es `observe`, no `block`: observar primero enseña el tráfico real, y la acción de un guardarraíl publicado se puede cambiar después con una modificación (paso 8). El nivel 1 siempre bloquea.
 
 ### La batería de pruebas
 
@@ -194,7 +194,7 @@ Muestra el código HTTP y el cuerpo tal cual (`guides/external-api-calls.md` §5
 
 | Código | Qué significa aquí |
 |---|---|
-| 403 «Only a person can do this, from genai-ui…» | Acción de gobierno, un cambio en las reglas de Stratio, o la acción o el borrado de un guardarraíl publicado: solo desde genai-ui |
+| 403 «Only a person can do this, from genai-ui…» | Acción de gobierno, un cambio en las reglas de Stratio, o el borrado de un guardarraíl publicado: solo desde genai-ui |
 | 403 (otro) | El usuario del certificado no es administrador de GenAI |
 | 404 | El guardarraíl no existe (borrado, o id equivocado), o no tiene modificación |
 | 409 | Nombre ocupado, el estado no lo permite (los borradores y rechazados cambian con `update`, los publicados con una modificación, uno pendiente espera al responsable), batería no en verde o límite lleno |
