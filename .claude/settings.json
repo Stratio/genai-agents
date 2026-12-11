@@ -10,10 +10,10 @@
         ]
       }
     },
-    "genai-plugins": {
+    "rocketai-team": {
       "source": {
         "source": "github",
-        "repo": "Stratio/genai-tools",
+        "repo": "Stratio/rocketai-tools",
         "sparsePaths": [
           ".claude-plugin",
           "plugins"
@@ -23,6 +23,6 @@
   },
   "enabledPlugins": {
     "genai-core@rocketai-genai": true,
-    "rocketai-core@genai-plugins": true
+    "rocketai-core@rocketai-team": true
   }
 }
