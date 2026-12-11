@@ -2,7 +2,7 @@
 
 ## 0.5.0 (upcoming)
 
-* Pending changelog
+* [ROCK-15841] **New shared skill `guardrail-designer`**: designs a customer guardrail of Stratio GenAI (level 3 by default; 2, or 1 when the installation allows it) from a conversation and leaves it tested and pending approval, or prepares, tests and submits the modification of a published one while the published one keeps applying. It can try a guardrail on a few sentences without saving anything (`/v1/guardrails/check`). Asks what to avoid, why and which legitimate uses must keep working, can read the customer's policy document, checks it is not already covered by levels 1 and 2 or another guardrail, proposes the type (topic, words or patterns), writes a 16–50 case battery, creates the draft in `genai-api` (`/v1/guardrails/custom`), runs it against the real judge, fixes the guardrail until every case passes and submits it. It never approves: genai-api only accepts governance from a person's session in genai-ui, so the skill ends with the link to Settings › Guardrails › Approvals. Uses the user's certificate, so only a GenAI administrator can use it. `scripts/guardrails.py` (standard library only) wraps the API. EN + ES.
 
 ## Previous development
 
