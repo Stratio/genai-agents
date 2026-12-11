@@ -39,6 +39,13 @@ else
   done < "$REPO_ROOT/release-modules"
 fi
 
+# --- OpenCode config: shell rules at the root, no plugins, no key OpenCode 2 drops ---
+echo "==> Validating the agents' OpenCode config..."
+if ! python3 "$REPO_ROOT/bin/check-opencode-config.py" --self-test \
+  || ! python3 "$REPO_ROOT/bin/check-opencode-config.py"; then
+  ERRORS=$((ERRORS + 1))
+fi
+
 # --- Validate bash syntax of pack_*.sh and bin/*.sh scripts ---
 echo "==> Validating bash script syntax..."
 for script in "$REPO_ROOT"/pack_*.sh "$REPO_ROOT"/bin/*.sh; do
