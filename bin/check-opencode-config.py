@@ -7,7 +7,7 @@
   it can read, and OpenCode 1.x does not give it the agent.
 - No OpenCode plugins: the sandbox loads none from a project, and a `-<id>` or `-*` entry in
   `plugins` turns off the ones it loads itself.
-- No key OpenCode 2 drops (`packages/core/src/config/normalize.ts`, 2.5.1).
+- No key OpenCode 2 drops (`packages/core/src/config/normalize.ts`, 2.6.0).
 
 Usage:
   bin/check-opencode-config.py              # check agents/*
@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SHELL_KEYS = {"bash", "shell"}
 PLUGIN_KEYS = {"plugin", "plugins"}
-# Keys OpenCode 2.5.1 drops (normalize.ts): unsupportedTopLevel, unsupportedExperimental,
+# Keys OpenCode 2.6.0 drops (normalize.ts): unsupportedTopLevel, unsupportedExperimental,
 # unsupportedProvider and unsupportedModel.
 DROPPED_TOP_LEVEL = {"logLevel", "server", "subagent_depth", "layout"}
 DROPPED_EXPERIMENTAL = {
