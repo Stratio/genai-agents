@@ -315,7 +315,7 @@ The complete creation guide is in `README.md` (section "Creating a new agent"). 
 
 1. Create a `my-agent/` folder with the minimum structure:
    - `AGENTS.md` — role, workflow, agent rules
-   - `opencode.json` — MCPs and permissions for OpenCode (if it uses OpenCode)
+   - `opencode.json` — MCPs and permissions for OpenCode (if it uses OpenCode), in the OpenCode 1.x format, which the OpenCode 2 sandbox still reads. Shell rules only in the root `permission`, never per agent or in an agent file's frontmatter (RTK respects only the rules it can read), and no `plugin` entry: `bin/compile.sh` checks both, and the keys OpenCode 2 drops, with `bin/check-opencode-config.py`
    - `skills/` — optional; if the agent has its own skills, canonical format `skills/<name>/SKILL.md`
    - `imported-skills` — optional; list of shared skills from the monorepo to include (one line per skill)
    - `guides` — optional; list of guides that AGENTS.md references directly

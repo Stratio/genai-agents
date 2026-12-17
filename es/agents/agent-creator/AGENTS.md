@@ -209,7 +209,7 @@ Generar los ficheros restantes en `output/{nombre-agente}/`:
 }
 ```
 
-Adaptar los permisos bash según las necesidades del agente: si genera ficheros, añadir `"zip *": "allow"`, `"rm *": "allow"`, `"cp *": "allow"`; si ejecuta Python, añadir `"python *": "allow"`. Sin MCPs — se configuran después desde la interfaz web.
+Adaptar los permisos bash según las necesidades del agente: si genera ficheros, añadir `"zip *": "allow"`, `"rm *": "allow"`, `"cp *": "allow"`; si ejecuta Python, añadir `"python *": "allow"`. Sin MCPs — se configuran después desde la interfaz web. Las reglas de shell van solo en este `permission` raíz, nunca por agente (`agent.<nombre>.permission`) ni en el frontmatter de un fichero de agente, y el fichero no lleva `plugin`: el sandbox de Stratio no carga plugins de un proyecto.
 
 ### Fase 6 — Revisión (Human-in-the-Loop)
 

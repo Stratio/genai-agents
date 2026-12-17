@@ -46,7 +46,7 @@ Cuando la salida inline de una tool superaría el límite de respuesta del entor
 
 **Protocolo para la rama (a) — metadatos / inventario** (aplicar en orden):
 1. **Nunca leas el fichero guardado completo en tu propio contexto.** Disparará el mismo límite que provocó la truncación.
-2. **Delega la inspección del fichero al subagente del runtime** (p. ej. `explore` de OpenCode vía la tool Task) para preservar tu propio contexto. El subagente NO ve la conversación padre — solo ve el prompt que tú escribes. El prompt DEBE incluir:
+2. **Delega la inspección del fichero al subagente del runtime** (p. ej. `explore` de OpenCode, con la tool de subagentes del runtime: `subagent` o `task`) para preservar tu propio contexto. El subagente NO ve la conversación padre — solo ve el prompt que tú escribes. El prompt DEBE incluir:
    - **La ruta completa del fichero guardado, copiada literalmente del aviso de truncación.** No parafrasees. No pidas al subagente que busque el fichero con `Glob` — si tiene que adivinar, puede fallar y devolverte un error. Pega la ruta absoluta exactamente como aparece en el hint del runtime.
    - **El objetivo de extracción**: qué extraer (inventario, subconjunto temático, registro concreto) y qué devolver (p. ej. una lista markdown de nombres de tablas que coinciden con X).
    - **Un recordatorio de devolver solo el fragmento extraído**, no el fichero completo.
@@ -71,7 +71,7 @@ Aplica a cualquier tool que pueda devolver payloads grandes. En el lado de datos
 
 ## 3. Subagentes y MCP
 
-Usa un subagente (la tool Task del runtime, p. ej. `explore` de OpenCode) SOLO para inspeccionar un fichero truncado en disco, como se describe en §2 — ese subagente lee un fichero guardado con `grep`/`jq`/`python` y no llama a ninguna tool MCP.
+Usa un subagente (con la tool de subagentes del runtime, `subagent` o `task`, p. ej. `explore` de OpenCode) SOLO para inspeccionar un fichero truncado en disco, como se describe en §2 — ese subagente lee un fichero guardado con `grep`/`jq`/`python` y no llama a ninguna tool MCP.
 
 Nunca ejecutes ni hagas polling de una tool MCP de Stratio (`gov` o `sql`) dentro de un subagente, subtarea o sub-sesión. Aplica a **cualquier** llamada MCP, incluidas las de lectura (p. ej. descubrimiento o listado), no solo las de escritura. Emite cada llamada MCP inline en esta conversación; para ejecutar varias a la vez, ponlas en la misma respuesta — nunca en un subagente.
 

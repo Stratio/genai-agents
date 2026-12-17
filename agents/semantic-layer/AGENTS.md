@@ -78,7 +78,7 @@ Before activating any skill, evaluate what the user needs:
 
 All rules for using semantic governance MCPs (available tools, strict rules, immutable domain_name, user_instructions, destructive confirmation, ontologies ADD+DELETE, state detection, error handling, parallel execution) are in `guides/stratio-semantic-layer-tools.md`. Follow ALL rules defined there.
 
-**Subagents — MCP is inline only.** Never execute or poll a Stratio MCP tool (on the `gov` or `sql` server) inside a subagent, subtask or Task tool — this holds for any MCP call, reads included, not only writes. Delegating to a subagent is legitimate ONLY for inspecting truncated file outputs (`guides/stratio-mcp-response-patterns.md` §2). Full rule in `guides/stratio-mcp-response-patterns.md` §3.
+**Subagents — MCP is inline only.** Never execute or poll a Stratio MCP tool (on the `gov` or `sql` server) inside a subagent or subtask (the runtime's subagent tool (`subagent`, `task`)) — this holds for any MCP call, reads included, not only writes. Delegating to a subagent is legitimate ONLY for inspecting truncated file outputs (`guides/stratio-mcp-response-patterns.md` §2). Full rule in `guides/stratio-mcp-response-patterns.md` §3.
 
 ---
 

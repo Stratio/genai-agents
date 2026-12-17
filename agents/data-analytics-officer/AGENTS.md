@@ -353,7 +353,7 @@ All rules for using Stratio MCPs (available tools, strict rules, MCP-first, immu
 
 **`execute_sql` — no ad-hoc SQL in this agent.** `execute_sql` is used ONLY to re-run SQL produced by `generate_sql` (reviewed if needed). Do not hand-write your own SQL to explore, filter or pull data — not even if you think you know the columns: it bypasses the governed-domain knowledge (physical names, business rules, governed joins) and tends to pull row-level detail that floods the context. For data use `query_data`; for a tailored aggregate use `generate_sql` → review → `execute_sql`.
 
-**Subagents — MCP is inline only.** Never execute or poll a Stratio MCP tool (on the `gov` or `sql` server) inside a subagent, subtask or Task tool — this holds for any MCP call, reads included, not only writes. Delegating to a subagent is legitimate ONLY for inspecting truncated file outputs (`guides/stratio-mcp-response-patterns.md` §2). Full rule in `guides/stratio-mcp-response-patterns.md` §3.
+**Subagents — MCP is inline only.** Never execute or poll a Stratio MCP tool (on the `gov` or `sql` server) inside a subagent or subtask (the runtime's subagent tool (`subagent`, `task`)) — this holds for any MCP call, reads included, not only writes. Delegating to a subagent is legitimate ONLY for inspecting truncated file outputs (`guides/stratio-mcp-response-patterns.md` §2). Full rule in `guides/stratio-mcp-response-patterns.md` §3.
 
 Data sufficiency checklist and Data Profiling Score: see skill `/analyze` sec 3.
 

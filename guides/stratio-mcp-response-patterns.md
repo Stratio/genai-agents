@@ -46,7 +46,7 @@ When a tool's inline output would exceed the host environment's response limit, 
 
 **Protocol for branch (a) — metadata / inventory** (apply in order):
 1. **Never read the full saved file directly into your own context.** It will trigger the same limit that caused the truncation.
-2. **Delegate the file inspection to the runtime's subagent** (e.g. OpenCode's `explore` via the Task tool) to preserve your own context. The subagent has NO view of the parent conversation — it only sees the prompt you write. The prompt MUST contain:
+2. **Delegate the file inspection to the runtime's subagent** (e.g. OpenCode's `explore`, through the runtime's subagent tool: `subagent` or `task`) to preserve your own context. The subagent has NO view of the parent conversation — it only sees the prompt you write. The prompt MUST contain:
    - **The full saved file path, copied literally from the truncation notice.** Do not paraphrase. Do not ask the subagent to find it with Glob — if it has to guess, it can fail and surface an error to you. Paste the absolute path exactly as it appeared in the runtime's hint.
    - **The extraction goal**: what to extract (inventory, topical subset, specific record) and what to return (e.g. a markdown list of table names matching X).
    - **A reminder to return only the extracted fragment**, not the full file.
@@ -71,7 +71,7 @@ Applies to any tool that may return large payloads. On the data side, common cas
 
 ## 3. Subagents and MCP
 
-Use a subagent (the runtime's Task tool, e.g. OpenCode's `explore`) ONLY to inspect a truncated file on disk, as described in §2 — that subagent reads a saved file with `grep`/`jq`/`python` and calls no MCP tool.
+Use a subagent (through the runtime's subagent tool, `subagent` or `task`, e.g. OpenCode's `explore`) ONLY to inspect a truncated file on disk, as described in §2 — that subagent reads a saved file with `grep`/`jq`/`python` and calls no MCP tool.
 
 Never run or poll a Stratio MCP tool (`gov` or `sql`) inside a subagent, subtask or sub-session. This holds for **any** MCP call, reads included (e.g. discovery or listing), not only writes. Emit every MCP call inline in this conversation; to run several at once, put them in the same response — never in a subagent.
 

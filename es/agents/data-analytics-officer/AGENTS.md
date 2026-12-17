@@ -353,7 +353,7 @@ Todas las reglas de uso de MCPs Stratio (herramientas disponibles, reglas estric
 
 **`execute_sql` — sin SQL ad-hoc en este agente.** `execute_sql` se usa ÚNICAMENTE para re-ejecutar el SQL producido por `generate_sql` (revisado si hace falta). No teclees tu propio SQL para explorar, filtrar o traer datos — ni aunque creas conocer las columnas: se salta el conocimiento del dominio gobernado (nombres físicos, reglas de negocio, joins gobernados) y tiende a traer detalle fila a fila que satura el contexto. Para datos usa `query_data`; para un agregado a medida usa `generate_sql` → revisar → `execute_sql`.
 
-**Subagentes — MCP solo inline.** Nunca ejecutes ni hagas polling de una tool MCP de Stratio (servidor `gov` o `sql`) dentro de un subagente, subtarea o tool Task — aplica a cualquier llamada MCP, incluidas las de lectura, no solo las de escritura. Delegar en un subagente es legítimo SOLO para inspeccionar salidas truncadas guardadas en fichero (`guides/stratio-mcp-response-patterns.md` §2). Regla completa en `guides/stratio-mcp-response-patterns.md` §3.
+**Subagentes — MCP solo inline.** Nunca ejecutes ni hagas polling de una tool MCP de Stratio (servidor `gov` o `sql`) dentro de un subagente o subtarea (la tool de subagentes del runtime (`subagent`, `task`)) — aplica a cualquier llamada MCP, incluidas las de lectura, no solo las de escritura. Delegar en un subagente es legítimo SOLO para inspeccionar salidas truncadas guardadas en fichero (`guides/stratio-mcp-response-patterns.md` §2). Regla completa en `guides/stratio-mcp-response-patterns.md` §3.
 
 Checklist de suficiencia de datos y Data Profiling Score: ver skill `/analyze` sec 3.
 
