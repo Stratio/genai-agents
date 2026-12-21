@@ -7,8 +7,7 @@ for every artifact (title, honest content, working folder) are in `SKILL.md`.
 ## The HTML sandbox
 
 An HTML artifact is someone else's page running in the viewer's browser, so the viewer
-isolates it. It loads the entry file into an iframe sandboxed to
-`allow-scripts allow-modals` and nothing else, in an opaque origin, under a policy that
+isolates it. It loads the entry file into a sandboxed iframe, under a policy that
 lets through inline code, `data:`/`blob:` resources and GenAI's hosted libraries. That
 is what makes it safe to open, and it is not negotiable. In practice:
 
@@ -39,9 +38,9 @@ is what makes it safe to open, and it is not negotiable. In practice:
   and text before any library call, and guard the call (`if (!window.Chart) { … }`)
   so that the chart's data shows as a table when the library did not load. Nothing
   stays at `display: none` until a script finishes.
-- **No storage.** The page runs in an opaque origin, so `localStorage`,
-  `sessionStorage`, IndexedDB and cookies throw. Keep state in memory, where it resets
-  on reload, and wrap any storage access in `try/catch` so the page still renders.
+- **No storage.** `localStorage`, `sessionStorage`, IndexedDB and cookies may throw:
+  keep state in memory, where it resets on reload, and wrap any storage access in
+  `try/catch` so the page still renders.
   Nothing a viewer does on the page is saved or reaches other viewers; if the person
   needs that, say the artifact cannot do it. Any page whose controls change what it
   shows (a planner, a board, a checklist, a calculator) says so in one visible line,
@@ -63,15 +62,14 @@ is what makes it safe to open, and it is not negotiable. In practice:
 - **A survey, a poll or a sign-up page collects nothing.** Say so before you build
   it, and build it as a preview: its button shows the respondent a summary of their
   own answers. Ask for no personal data (no name, no email).
-- **No `alert`, `confirm` or `prompt`.** They run, but use inline UI instead. Never
+- **No `alert`, `confirm` or `prompt`.** They may run, but use inline UI instead. Never
   build a page that asks the viewer for a password, a token or personal data.
   `window.print()` works; add a `@media print` block if the page is meant to be printed.
   Paper is white in either mode, so that block writes plain colors (`#fff`, `#000`)
   rather than the tokens.
-- **Size.** By default a file can be up to 16 MB and an artifact 64 MB: the API
-  refuses more. The viewer shows a page up to 16 MB counting every file it puts
-  inside it, and base64 makes each one a third bigger, so a page carries about 12 MB
-  of images, fonts and clips; one that does not fit stays out and shows broken.
+- **Size.** By default the viewer shows a page up to 5 MB counting every file it puts
+  inside it, and base64 makes each one a third bigger; a file that does not fit stays
+  out and shows broken.
   Downscale and compress images, keep clips short, and use only what the page needs.
 
 ## Designing an HTML page
