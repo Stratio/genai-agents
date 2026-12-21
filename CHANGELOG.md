@@ -2,7 +2,7 @@
 
 ## 0.5.0 (upcoming)
 
-* Pending changelog
+* [ROCK-NNNNN] Sandbox mandatory skills: the `artifacts` skill keeps HTML pages under the viewer's default size limit (5 MB with the files the page carries, not 16 MB) and no longer describes the viewer's isolation wrongly
 
 ## Previous development
 
