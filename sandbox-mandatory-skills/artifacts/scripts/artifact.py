@@ -772,7 +772,7 @@ def _page_findings(text, base_dir=".", title=None) -> list:
     if re.search(r"(?i)<iframe\b", markup):
         add("iframe", "No <iframe> of another page.")
     if re.search(r"\b(?:localStorage|sessionStorage|indexedDB)\b|document\.cookie", scripts) and not re.search(r"\btry\s*\{", scripts):
-        add("storage", "Storage throws in the viewer's opaque origin: keep state in memory, and wrap any storage access in try/catch.")
+        add("storage", "Storage may fail in the viewer: keep state in memory, and wrap any storage access in try/catch.")
     if re.search(r"(?i)<table\b[^>]*class=[\"'][^\"']*\bscroll-x\b", markup):
         add("responsive", 'The .scroll-x class goes on a wrapper, not on the table: <div class="scroll-x"><table>…</table></div>.')
     if re.search(r"(?i)<pre\b", markup):
