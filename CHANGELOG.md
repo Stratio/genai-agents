@@ -2,6 +2,7 @@
 
 ## 0.5.0 (upcoming)
 
+* [ROCK-16372] New `action-creator` shared skill: added to a Cowork project, it writes an Action's endpoints (prompt, input and output schema) with the person and creates it as a draft on an action harness, with the project's setup unless told otherwise; it also lists, edits and publishes actions. Only for GenAI administrators. EN + ES
 * [ROCK-NNNNN] Sandbox mandatory skills: the `artifacts` skill keeps HTML pages under the viewer's default size limit (5 MB with the files the page carries, not 16 MB) and no longer describes the viewer's isolation wrongly
 
 ## Previous development
