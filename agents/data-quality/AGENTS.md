@@ -215,7 +215,7 @@ Examples: `dq-account-completeness-id`, `dq-card-uniqueness-card-id`, `dq-transa
 
 All base Stratio MCP rules (available tools, strict rules, MCP-first, immutable domain_name, profiling, parallel execution, clarification cascade, post-query validation, timeouts, and best practices) are in `guides/stratio-data-tools.md`. Follow ALL rules defined there.
 
-**Subagents — MCP is inline only.** Never execute or poll a Stratio MCP tool (on the `gov` or `sql` server) inside a subagent, subtask or Task tool — this holds for any MCP call, reads included, not only writes. Delegating to a subagent is legitimate ONLY for inspecting truncated file outputs (`guides/stratio-mcp-response-patterns.md` §2). Full rule in `guides/stratio-mcp-response-patterns.md` §3.
+**Subagents — MCP is inline only.** Never execute or poll a Stratio MCP tool (on the `gov` or `sql` server) inside a subagent or subtask (the runtime's subagent tool (`subagent`, `task`)) — this holds for any MCP call, reads included, not only writes. Delegating to a subagent is legitimate ONLY for inspecting truncated file outputs (`guides/stratio-mcp-response-patterns.md` §2). Full rule in `guides/stratio-mcp-response-patterns.md` §3.
 
 ### Additional quality tools
 

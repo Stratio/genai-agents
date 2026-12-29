@@ -347,6 +347,8 @@ Environment variables are referenced with the `{env:VAR_NAME}` syntax. If the ag
 
 The `permission` block controls both bash/file commands and exposed MCP tools. For MCP tools the pattern is `{server-name}_*` (all tools from that server) or `*{tool-name}` (a specific tool on any server).
 
+The file stays in the OpenCode 1.x format, which the OpenCode 2 sandbox reads as is. Shell rules go only in the root `permission`, never per agent or in an agent file's frontmatter, and there is no `plugin` entry: `bin/compile.sh` fails on either, and on the keys OpenCode 2 drops (`bin/check-opencode-config.py`).
+
 #### 4b. `mcps` — Stratio Cowork
 
 Plain text file (one line per MCP) that declares the MCP servers the agent needs. Only relevant for the **Stratio Cowork** bundle — `pack_stratio_cowork.sh` includes it at the root of the composite ZIP as a reference for the administrator configuring the installation.
